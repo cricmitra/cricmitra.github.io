@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CRICMITRA — Cricket Equipment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0d;
+      --surface: #141414;
+      --surface2: #1c1c1c;
+      --border: rgba(255,255,255,0.07);
+      --text: #f0ece4;
+      --muted: #7a7570;
+      --accent: #c9a84c;
+      --accent2: #e8c96a;
+      --green: #2d6a4f;
+      --red: #c1440e;
+      --radius: 12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE TEXTURE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 0 5vw;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(13,13,13,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s;
+    }
+
+    .logo {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      text-decoration: none;
+    }
+    .logo-main {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.7rem;
+      letter-spacing: 0.1em;
+      color: var(--text);
+      line-height: 1;
+    }
+    .logo-sub {
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 500;
+      transition: color 0.2s;
+      position: relative;
+    }
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+    nav a:hover { color: var(--text); }
+    nav a:hover::after { width: 100%; }
+
+    .header-cta {
+      background: var(--accent);
+      color: #0d0d0d !important;
+      padding: 0.5rem 1.2rem;
+      border-radius: 4px;
+      font-weight: 700 !important;
+      letter-spacing: 0.08em !important;
+      transition: background 0.2s, transform 0.2s !important;
+    }
+    .header-cta::after { display: none !important; }
+    .header-cta:hover { background: var(--accent2) !important; transform: translateY(-1px); }
+
+    /* HAMBURGER */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+      background: none;
+      border: none;
+    }
+    .hamburger span {
+      display: block;
+      width: 26px; height: 2px;
+      background: var(--text);
+      transition: all 0.3s;
+      transform-origin: center;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* MOBILE MENU */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 72px; left: 0; right: 0;
+      background: rgba(13,13,13,0.98);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      flex-direction: column;
+      padding: 1.5rem 5vw 2rem;
+      gap: 0;
+      z-index: 999;
+      transform: translateY(-10px);
+      opacity: 0;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .mobile-menu.open {
+      display: flex;
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .mobile-menu a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 500;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+      transition: color 0.2s;
+    }
+    .mobile-menu a:last-child { border-bottom: none; }
+    .mobile-menu a:hover { color: var(--accent); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 5vw 8vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 70% 40%, rgba(201,168,76,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 80%, rgba(45,106,79,0.15) 0%, transparent 60%),
+        linear-gradient(160deg, #0d0d0d 0%, #111 50%, #0a0a0a 100%);
+    }
+
+    /* Cricket field lines */
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      bottom: -100px; right: -100px;
+      width: 700px; height: 700px;
+      border-radius: 50%;
+      border: 1px solid rgba(201,168,76,0.06);
+      box-shadow:
+        0 0 0 60px rgba(201,168,76,0.03),
+        0 0 0 120px rgba(201,168,76,0.02),
+        0 0 0 200px rgba(201,168,76,0.01);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 700px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.25);
+      color: var(--accent);
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      font-weight: 700;
+      padding: 0.4rem 1rem;
+      border-radius: 100px;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.8s 0.1s both;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.5rem, 10vw, 9rem);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.8s 0.2s both;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      font-family: 'DM Serif Display', serif;
+      color: var(--accent);
+      font-size: 0.85em;
+    }
+
+    .hero-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 420px;
+      line-height: 1.8;
+      margin-bottom: 2.5rem;
+      animation: fadeUp 0.8s 0.35s both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      animation: fadeUp 0.8s 0.5s both;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0d0d0d;
+      padding: 0.85rem 2rem;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background: var(--accent2);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(201,168,76,0.3);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      padding: 0.85rem 2rem;
+      border-radius: 4px;
+      font-weight: 500;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, color 0.2s, transform 0.2s;
+      cursor: pointer;
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .hero-stats {
+      position: absolute;
+      right: 5vw;
+      bottom: 8vh;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      animation: fadeUp 0.8s 0.6s both;
+    }
+    .stat {
+      text-align: right;
+    }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ─── MARQUEE ─── */
+    .marquee-section {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 0;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .marquee-track {
+      display: flex;
+      gap: 3rem;
+      width: max-content;
+      animation: marquee 20s linear infinite;
+    }
+    .marquee-item {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .marquee-item span { color: var(--accent); font-size: 1.2rem; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ─── SECTION HEADER ─── */
+    .section-header {
+      padding: 0 5vw;
+      margin-bottom: 3rem;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .section-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.1;
+      font-weight: 400;
+    }
+    .section-title em { font-style: italic; color: var(--accent); }
+    .view-all {
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2px;
+      transition: color 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+    .view-all:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* ─── PRODUCTS ─── */
+    .products-section {
+      padding: 6rem 0;
+    }
+
+    /* Filter bar */
+    .filter-bar {
+      padding: 0 5vw;
+      margin-bottom: 2.5rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.45rem 1.1rem;
+      border-radius: 100px;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0d0d0d;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5px;
+      padding: 0 5vw;
+    }
+
+    /* Product card */
+    .product-card {
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: 0;
+    }
+    .product-card:hover { transform: translateY(-6px); z-index: 2; }
+
+    .card-media {
+      position: relative;
+      aspect-ratio: 4/3;
+      background: var(--surface2);
+      overflow: hidden;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .product-card:hover .card-img { transform: scale(1.06); }
+
+    .card-img-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      position: absolute;
+      inset: 0;
+    }
+    .product-card:hover .card-img-fallback { transform: scale(1.06); }
+
+    /* Background gradient per card */
+    .bg-bat { background: linear-gradient(135deg, #1a1206 0%, #2a1e08 100%); }
+    .bg-ball { background: linear-gradient(135deg, #1a0606 0%, #2d0e0e 100%); }
+    .bg-gloves { background: linear-gradient(135deg, #050d12 0%, #0d1e2a 100%); }
+    .bg-pads { background: linear-gradient(135deg, #0a120a 0%, #152015 100%); }
+    .bg-helmet { background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%); }
+    .bg-kit { background: linear-gradient(135deg, #100a1a 0%, #1c1030 100%); }
+    .bg-shoes { background: linear-gradient(135deg, #0d0a08 0%, #1c150a 100%); }
+
+    .badge {
+      position: absolute;
+      top: 12px; left: 12px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.7rem;
+      border-radius: 3px;
+      z-index: 2;
+    }
+    .badge-new { background: var(--green); color: #fff; }
+    .badge-hot { background: var(--red); color: #fff; }
+    .badge-sale { background: var(--accent); color: #0d0d0d; }
+
+    .card-wishlist {
+      position: absolute;
+      top: 12px; right: 12px;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.5);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.2s, background 0.2s;
+      z-index: 2;
+      font-size: 1rem;
+    }
+    .product-card:hover .card-wishlist { opacity: 1; }
+    .card-wishlist:hover { background: var(--red); border-color: var(--red); }
+
+    .card-body {
+      padding: 1.4rem 1.4rem 1.6rem;
+    }
+    .card-category {
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    .card-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.2rem;
+      line-height: 1.2;
+      margin-bottom: 0.4rem;
+      font-weight: 400;
+    }
+    .card-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .price-group { display: flex; align-items: baseline; gap: 0.5rem; }
+    .price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.05em;
+      color: var(--text);
+    }
+    .price-old {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+    .add-cart {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #0d0d0d;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .add-cart:hover {
+      background: var(--accent2);
+      transform: scale(1.1);
+      box-shadow: 0 4px 20px rgba(201,168,76,0.4);
+    }
+
+    /* Card hover overlay */
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(13,13,13,0.7) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .product-card:hover .card-overlay { opacity: 1; }
+
+    /* Star rating */
+    .stars {
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 1px;
+      margin-bottom: 0.6rem;
+    }
+    .stars span { color: var(--muted); font-size: 0.65rem; margin-left: 4px; }
+
+    /* ─── FEATURED BANNER ─── */
+    .banner-section {
+      padding: 0 5vw 6rem;
+    }
+    .banner {
+      background: linear-gradient(120deg, #0d0d0d 0%, #1a1206 40%, #2a1e08 100%);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: var(--radius);
+      padding: 4rem 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+      position: relative;
+      overflow: hidden;
+    }
+    .banner::before {
+      content: '🏏';
+      position: absolute;
+      right: 5%;
+      font-size: 12rem;
+      opacity: 0.06;
+      top: 50%;
+      transform: translateY(-50%) rotate(-15deg);
+    }
+    .banner-text { position: relative; z-index: 1; }
+    .banner-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+    }
+    .banner-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      line-height: 1;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+    .banner-body {
+      color: var(--muted);
+      font-size: 0.9rem;
+      max-width: 380px;
+      line-height: 1.8;
+    }
+    .banner-actions { position: relative; z-index: 1; display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    /* ─── BRANDS ─── */
+    .brands-section {
+      padding: 0 5vw 6rem;
+    }
+    .brands-grid {
+      display: flex;
+      gap: 1px;
+      flex-wrap: wrap;
+    }
+    .brand-tile {
+      flex: 1;
+      min-width: 120px;
+      background: var(--surface);
+      padding: 2rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .brand-tile:hover { background: var(--surface2); color: var(--accent); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 5rem 5vw 2rem;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 4rem;
+    }
+    .footer-brand .logo-main { font-size: 2rem; }
+    .footer-brand p {
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-top: 0.8rem;
+      max-width: 240px;
+    }
+    .social-links {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+    .social-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+      background: transparent;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .social-btn:hover { border-color: var(--accent); background: rgba(201,168,76,0.1); color: var(--accent); }
+
+    .footer-col h4 {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 0.6rem; }
+    .footer-col ul li a {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-col ul li a:hover { color: var(--text); }
+
+    .newsletter-form {
+      display: flex;
+      gap: 0;
+      margin-top: 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .newsletter-form input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 0.7rem 1rem;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      outline: none;
+    }
+    .newsletter-form input::placeholder { color: var(--muted); }
+    .newsletter-form button {
+      background: var(--accent);
+      color: #0d0d0d;
+      border: none;
+      padding: 0.7rem 1.2rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.2s;
+    }
+    .newsletter-form button:hover { background: var(--accent2); }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .footer-bottom p { font-size: 0.75rem; color: var(--muted); }
+    .footer-bottom-links { display: flex; gap: 1.5rem; }
+    .footer-bottom-links a { font-size: 0.75rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .footer-bottom-links a:hover { color: var(--text); }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      z-index: 9999;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      max-width: 300px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ─── RESPONSIVE ─── */
+    /* Desktop: nav visible, hamburger hidden */
+    nav { display: flex; }
+    .hamburger { display: none; }
+
+    @media (max-width: 768px) {
+      nav { display: none; }
+      .hamburger { display: flex; }
+      .hero-stats { display: none; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 500px) {
+      .hero { padding-bottom: 5vh; align-items: center; padding-top: 100px; }
+      .hero-title { font-size: clamp(3rem, 15vw, 5rem); }
+      .footer-top { grid-template-columns: 1fr; }
+      .products-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+      .banner { padding: 2.5rem 5%; }
+      .banner::before { display: none; }
+    }
+
+    /* Scroll cart button */
+    .cart-float {
+      position: fixed;
+      bottom: 2rem;
+      left: 2rem;
+      background: var(--accent);
+      color: #0d0d0d;
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      cursor: pointer;
+      box-shadow: 0 8px 30px rgba(201,168,76,0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+      z-index: 500;
+      border: none;
+      text-decoration: none;
+    }
+    .cart-float:hover { transform: scale(1.1); box-shadow: 0 12px 40px rgba(201,168,76,0.5); }
+    .cart-float-badge {
+      position: absolute;
+      top: -4px; right: -4px;
+      background: var(--red);
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 700;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* ─── CART DRAWER ─── */
+    .cart-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1100;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.35s;
+    }
+    .cart-overlay.open { opacity: 1; pointer-events: all; }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: min(420px, 100vw);
+      background: #111;
+      border-left: 1px solid var(--border);
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .cart-drawer.open { transform: translateX(0); }
+
+    .cart-drawer-header {
+      display: flex; align-items: flex-start;
+      justify-content: space-between;
+      padding: 1.8rem 1.6rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .cart-drawer-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem; letter-spacing: 0.08em; line-height: 1;
+    }
+    .cart-drawer-subtitle {
+      font-size: 0.72rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--muted); margin-top: 3px;
+    }
+    .cart-close-btn {
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--muted); width: 34px; height: 34px;
+      border-radius: 50%; cursor: pointer; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .cart-close-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    .cart-items {
+      flex: 1; overflow-y: auto; padding: 1rem 0;
+    }
+    .cart-items::-webkit-scrollbar { width: 4px; }
+    .cart-items::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 4px; }
+
+    .cart-empty {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      height: 100%; gap: 0.5rem; padding: 3rem;
+      text-align: center;
+    }
+    .cart-empty-icon { font-size: 3rem; opacity: 0.4; margin-bottom: 0.5rem; }
+    .cart-empty-text { font-family: 'DM Serif Display', serif; font-size: 1.2rem; color: var(--muted); }
+    .cart-empty-sub { font-size: 0.8rem; color: var(--muted); opacity: 0.6; }
+
+    /* Cart item row */
+    .cart-item {
+      display: flex; align-items: center;
+      gap: 1rem; padding: 1rem 1.6rem;
+      border-bottom: 1px solid var(--border);
+      animation: fadeUp 0.3s both;
+    }
+    .cart-item-emoji {
+      width: 52px; height: 52px; border-radius: 8px;
+      background: var(--surface2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; flex-shrink: 0;
+    }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-name {
+      font-size: 0.88rem; font-weight: 500;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cart-item-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.05rem; letter-spacing: 0.05em;
+      color: var(--accent); margin-top: 2px;
+    }
+    .cart-item-controls {
+      display: flex; align-items: center; gap: 0.4rem; flex-shrink: 0;
+    }
+    .qty-btn {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface2);
+      color: var(--text); font-size: 1rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.2s, background 0.2s; line-height: 1;
+    }
+    .qty-btn:hover { border-color: var(--accent); background: rgba(201,168,76,0.1); color: var(--accent); }
+    .qty-btn.remove-btn:hover { border-color: var(--red); background: rgba(193,68,14,0.1); color: var(--red); }
+    .qty-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem; min-width: 18px; text-align: center;
+    }
+
+    /* Cart footer */
+    .cart-footer {
+      border-top: 1px solid var(--border);
+      padding: 1.4rem 1.6rem 1.6rem;
+      flex-shrink: 0;
+    }
+    .cart-summary { margin-bottom: 1.2rem; }
+    .cart-summary-row {
+      display: flex; justify-content: space-between;
+      font-size: 0.84rem; color: var(--muted);
+      padding: 0.35rem 0;
+    }
+    .cart-free { color: var(--green); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    .cart-total-row {
+      border-top: 1px solid var(--border);
+      margin-top: 0.4rem; padding-top: 0.7rem;
+      font-size: 1rem; color: var(--text); font-weight: 700;
+    }
+    .cart-total-row span:last-child {
+      font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 0.05em; color: var(--accent);
+    }
+    .cart-place-btn { width: 100%; text-align: center; padding: 1rem; font-size: 0.9rem; border-radius: 6px; }
+    .cart-continue-btn { width: 100%; text-align: center; margin-top: 0.6rem; padding: 0.8rem; font-size: 0.8rem; border-radius: 6px; }
+
+    /* ─── ORDER MODAL ─── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+      padding: 1rem;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .order-modal {
+      background: #161616;
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 16px;
+      padding: 3rem 2.5rem;
+      max-width: 380px; width: 100%;
+      text-align: center;
+      transform: scale(0.9);
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 60px rgba(201,168,76,0.06);
+    }
+    .modal-overlay.open .order-modal { transform: scale(1); }
+    .order-modal-icon { font-size: 4rem; margin-bottom: 1rem; animation: bounceIn 0.5s 0.2s both; }
+    @keyframes bounceIn {
+      0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); }
+    }
+    .order-modal-title {
+      font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; letter-spacing: 0.08em; margin-bottom: 0.5rem;
+    }
+    .order-modal-sub { color: var(--muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem; }
+    .order-modal-id {
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
+      padding: 0.6rem 1rem; font-size: 0.75rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--accent); font-weight: 700;
+    }
+    /* ─── CONTACT SECTION ─── */
+    .contact-section {
+      padding: 6rem 5vw;
+      position: relative;
+      overflow: hidden;
+    }
+    .contact-section::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.3;
+    }
+    .contact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .contact-intro {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.8;
+      margin-bottom: 2.5rem;
+      max-width: 380px;
+    }
+    .contact-info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+    .contact-info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .contact-info-icon {
+      width: 42px; height: 42px;
+      border-radius: 8px;
+      background: rgba(201,168,76,0.08);
+      border: 1px solid rgba(201,168,76,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .contact-info-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .contact-info-value {
+      font-size: 0.85rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Form */
+    .contact-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .form-input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+    .form-input::placeholder { color: var(--muted); opacity: 0.6; }
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+    }
+    .form-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237a7570' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; }
+    .form-select option { background: #1c1c1c; color: var(--text); }
+    .form-textarea { resize: vertical; min-height: 110px; line-height: 1.6; }
+    .contact-submit { width: 100%; text-align: center; padding: 1rem; font-size: 0.88rem; border-radius: 6px; margin-top: 0.3rem; }
+
+    @media (max-width: 900px) {
+      .contact-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .contact-intro { max-width: 100%; }
+    }
+    @media (max-width: 500px) {
+      .form-row { grid-template-columns: 1fr; }
+      .contact-form { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- CART FLOAT -->
+<button class="cart-float" onclick="openCart()" aria-label="Open cart">
+  🛒
+  <div class="cart-float-badge" id="cartBadge" style="display:none;">0</div>
+</button>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CART DRAWER -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-drawer-header">
+    <div>
+      <div class="cart-drawer-title">Your Cart</div>
+      <div class="cart-drawer-subtitle" id="cartSubtitle">0 items</div>
+    </div>
+    <button class="cart-close-btn" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty" id="cartEmpty">
+      <div class="cart-empty-icon">🏏</div>
+      <div class="cart-empty-text">Your cart is empty</div>
+      <div class="cart-empty-sub">Add some gear to get started</div>
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none;">
+    <div class="cart-summary">
+      <div class="cart-summary-row"><span>Subtotal</span><span id="cartSubtotal">₹0</span></div>
+      <div class="cart-summary-row"><span>Shipping</span><span class="cart-free">FREE</span></div>
+      <div class="cart-summary-row cart-total-row"><span>Total</span><span id="cartTotal">₹0</span></div>
+    </div>
+    <button class="btn-primary cart-place-btn" onclick="placeOrder()">Place Order →</button>
+    <button class="btn-ghost cart-continue-btn" onclick="closeCart()">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- ORDER SUCCESS MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="order-modal">
+    <div class="order-modal-icon">🏆</div>
+    <h2 class="order-modal-title">Order Placed!</h2>
+    <p class="order-modal-sub">Your cricket gear is on its way. Time to hit the pitch!</p>
+    <div class="order-modal-id" id="orderIdDisplay"></div>
+    <button class="btn-primary" onclick="closeModal()" style="width:100%;margin-top:1.5rem;">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- ─── HEADER ─── -->
+<header>
+  <a href="#" class="logo">
+    <span class="logo-main">Cricmitra</span>
+    <span class="logo-sub">Cricket Equipment</span>
+  </a>
+
+  <nav>
+    <a href="#products">Shop</a>
+    <a href="#brands">Brands</a>
+    <a href="#">Coaching</a>
+    <a href="#contact">Contact</a>
+    <a href="#" class="header-cta">Get Fitted</a>
+  </nav>
+
+  <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+</header>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#products" onclick="closeMobileMenu()">Shop All</a>
+  <a href="#brands" onclick="closeMobileMenu()">Brands</a>
+  <a href="#" onclick="closeMobileMenu()">Coaching</a>
+  <a href="#contact" onclick="closeMobileMenu()">Contact</a>
+  <a href="#" onclick="closeMobileMenu()">Get Fitted</a>
+</div>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">⭐ Rated #1 Cricket Store in India</div>
+    <h1 class="hero-title">
+      Play Like<br>
+      <em>Legends</em>
+    </h1>
+    <p class="hero-sub">
+      Pro-grade cricket equipment used by champions — from willow bats forged for power to leather balls crafted for precision.
+    </p>
+    <div class="hero-actions">
+      <a href="#products" class="btn-primary">Shop Equipment →</a>
+      <a href="#" class="btn-ghost">View Lookbook</a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">500+</div>
+      <div class="stat-label">Products</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">50K+</div>
+      <div class="stat-label">Happy Players</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">15+</div>
+      <div class="stat-label">Years of Trust</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── MARQUEE ─── -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="marquee-item"><span>✦</span> English Willow Bats <span>✦</span></div>
+    <div class="marquee-item">Leather Match Balls</div>
+    <div class="marquee-item"><span>✦</span> Batting Pads & Gloves <span>✦</span></div>
+    <div class="marquee-item">Wicketkeeper Gear</div>
+    <div class="marquee-item"><span>✦</span> Cricket Helmets <span>✦</span></div>
+    <div class="marquee-item">Complete Kits</div>
+    <div class="marquee-item"><span>✦</span> Cricket Shoes <span>✦</span></div>
+    <div class="marquee-item">Training Equipment</div>
+    <div class="marquee-item"><span>✦</span> English Willow Bats <span>✦</span></div>
+    <div class="marquee-item">Leather Match Balls</div>
+    <div class="marquee-item"><span>✦</span> Batting Pads & Gloves <span>✦</span></div>
+    <div class="marquee-item">Wicketkeeper Gear</div>
+    <div class="marquee-item"><span>✦</span> Cricket Helmets <span>✦</span></div>
+    <div class="marquee-item">Complete Kits</div>
+    <div class="marquee-item"><span>✦</span> Cricket Shoes <span>✦</span></div>
+    <div class="marquee-item">Training Equipment</div>
+  </div>
+</div>
+
+<!-- ─── PRODUCTS ─── -->
+<section class="products-section" id="products">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-eyebrow">Our Collection</div>
+      <h2 class="section-title">Pro-Grade<br><em>Equipment</em></h2>
+    </div>
+    <a href="#" class="view-all">View All Products →</a>
+  </div>
+
+  <div class="filter-bar reveal">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="bat">Bats</button>
+    <button class="filter-btn" data-filter="ball">Balls</button>
+    <button class="filter-btn" data-filter="protection">Protection</button>
+    <button class="filter-btn" data-filter="kit">Kits & Shoes</button>
+  </div>
+
+  <div class="products-grid" id="productsGrid">
+
+    <!-- Card 1 — replace YOUR_IMAGE_URL_HERE with your image link -->
+    <div class="product-card reveal" data-category="bat">
+      <div class="card-media">
+        <img src="YOUR_IMAGE_URL_HERE" alt="Thunder Elite MX-Pro" class="card-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback bg-bat">🏏</div>
+        <div class="badge badge-hot">Best Seller</div>
+        <button class="card-wishlist">♡</button>
+        <div class="card-overlay"></div>
+      </div>
+      <div class="card-body">
+        <div class="card-category">English Willow · Grade 1</div>
+        <div class="card-name">Thunder Elite MX-Pro</div>
+        <div class="stars">★★★★★ <span>(128 reviews)</span></div>
+        <div class="card-desc">Full-profile edge with 6-grain pressed willow. Balanced pick-up for aggressive stroke play.</div>
+        <div class="card-footer">
+          <div class="price-group">
+            <span class="price">₹12,499</span>
+            <span class="price-old">₹15,000</span>
+          </div>
+          <button class="add-cart" onclick="addToCart(this, 'Thunder Elite MX-Pro')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 — replace YOUR_IMAGE_URL_HERE with your image link -->
+    <div class="product-card reveal" data-category="ball">
+      <div class="card-media">
+        <img src="YOUR_IMAGE_URL_HERE" alt="Championship Red Pro" class="card-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback bg-ball">🔴</div>
+        <div class="badge badge-new">New</div>
+        <button class="card-wishlist">♡</button>
+        <div class="card-overlay"></div>
+      </div>
+      <div class="card-body">
+        <div class="card-category">Leather Match Ball</div>
+        <div class="card-name">Championship Red Pro</div>
+        <div class="stars">★★★★★ <span>(94 reviews)</span></div>
+        <div class="card-desc">Hand-stitched 4-piece leather construction. Certified for first-class play. Perfect seam.</div>
+        <div class="card-footer">
+          <div class="price-group">
+            <span class="price">₹1,899</span>
+          </div>
+          <button class="add-cart" onclick="addToCart(this, 'Championship Red Pro')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 — replace YOUR_IMAGE_URL_HERE with your image link -->
+    <div class="product-card reveal" data-category="protection">
+      <div class="card-media">
+        <img src="YOUR_IMAGE_URL_HERE" alt="Armour X7 Batting Gloves" class="card-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback bg-gloves">🧤</div>
+        <div class="badge badge-sale">Sale</div>
+        <button class="card-wishlist">♡</button>
+        <div class="card-overlay"></div>
+      </div>
+      <div class="card-body">
+        <div class="card-category">Batting Gloves · Senior</div>
+        <div class="card-name">Armour X7 Batting Gloves</div>
+        <div class="stars">★★★★☆ <span>(67 reviews)</span></div>
+        <div class="card-desc">Multi-density foam cuffs with top-grain leather palm. Superior grip and wrist support.</div>
+        <div class="card-footer">
+          <div class="price-group">
+            <span class="price">₹2,199</span>
+            <span class="price-old">₹2,800</span>
+          </div>
+          <button class="add-cart" onclick="addToCart(this, 'Armour X7 Gloves')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4 — replace YOUR_IMAGE_URL_HERE with your image link -->
+    <div class="product-card reveal" data-category="protection">
+      <div class="card-media">
+        <img src="YOUR_IMAGE_URL_HERE" alt="Shield Pro Batting Pads" class="card-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback bg-pads">🦵</div>
+        <button class="card-wishlist">♡</button>
+        <div class="card-overlay"></div>
+      </div>
+      <div class="card-body">
+        <div class="card-category">Batting Pads · Senior</div>
+        <div class="card-name">Shield Pro Batting Pads</div>
+        <div class="stars">★★★★★ <span>(42 reviews)</span></div>
+        <div class="card-desc">Lightweight HD foam shell with PE bolsters. Butterfly knee roll for unrestricted movement.</div>
+        <div class="card-footer">
+          <div class="price-group">
+            <span class="price">₹3,499</span>
+          </div>
+          <button class="add-cart" onclick="addToCart(this, 'Shield Pro Pads')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5 — replace YOUR_IMAGE_URL_HERE with your image link -->
+    <div class="product-card reveal" data-category="protection">
+      <div class="card-media">
+        <img src="YOUR_IMAGE_URL_HERE" alt="Guardian Carbon Helmet" class="card-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback bg-helmet">⛑️</div>
+        <div class="badge badge-new">New</div>
+        <button class="card-wishlist">♡</button>
+        <div class="card-overlay"></div>
+      </div>
+      <div class="card-body">
+        <div class="card-category">Cricket Helmet · Senior</div>
+        <div class="card-name">Guardian Carbon Helmet</div>
+        <div class="stars">★★★★★ <span>(56 reviews)</span></div>
+        <div class="card-desc">BS 7928 certified. Carbon shell with anti-roll cage and foam-injected liner. Ventilated design.</div>
+        <div class="card-footer">
+          <div class="price-group">
+            <span class="price">₹5,999</span>
+          </div>
+          <button class="add-cart" onclick="addToCart(this, 'Guardian Carbon Helmet')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6 — replace YOUR_IMAGE_URL_HERE with your image link -->
+    <div class="product-card reveal" data-category="kit">
+      <div class="card-media">
+        <img src="YOUR_IMAGE_URL_HERE" alt="Pro Series Complete Kit" class="card-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback bg-kit">🎒</div>
+        <div class="badge badge-hot">Top Pick</div>
+        <button class="card-wishlist">♡</button>
+        <div class="card-overlay"></div>
+      </div>
+      <div class="card-body">
+        <div class="card-category">Complete Kit · Adult</div>
+        <div class="card-name">Pro Series Complete Kit</div>
+        <div class="stars">★★★★★ <span>(31 reviews)</span></div>
+        <div class="card-desc">Everything a serious batsman needs. Includes Grade-1 bat, pads, gloves, helmet, and bag.</div>
+        <div class="card-footer">
+          <div class="price-group">
+            <span class="price">₹22,999</span>
+            <span class="price-old">₹28,000</span>
+          </div>
+          <button class="add-cart" onclick="addToCart(this, 'Pro Series Complete Kit')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 7 — replace YOUR_IMAGE_URL_HERE with your image link -->
+    <div class="product-card reveal" data-category="kit">
+      <div class="card-media">
+        <img src="YOUR_IMAGE_URL_HERE" alt="Striker Spike Pro" class="card-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="card-img-fallback bg-shoes">👟</div>
+        <div class="badge badge-sale">Sale</div>
+        <button class="card-wishlist">♡</button>
+        <div class="card-overlay"></div>
+      </div>
+      <div class="card-body">
+        <div class="card-category">Cricket Shoes · Spike</div>
+        <div class="card-name">Striker Spike Pro</div>
+        <div class="stars">★★★★☆ <span>(83 reviews)</span></div>
+        <div class="card-desc">Lightweight TPU upper with 9-spike rubber sole. Optimal grip on turf and hard pitches.</div>
+        <div class="card-footer">
+          <div class="price-group">
+            <span class="price">₹4,299</span>
+            <span class="price-old">₹5,500</span>
+          </div>
+          <button class="add-cart" onclick="addToCart(this, 'Striker Spike Pro')">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── FEATURED BANNER ─── -->
+<section class="banner-section">
+  <div class="banner reveal">
+    <div class="banner-text">
+      <div class="banner-eyebrow">🔥 Limited Season Offer</div>
+      <h2 class="banner-title">GET YOUR CUSTOM<br>BAT FITTED</h2>
+      <p class="banner-body">Visit our store and get professionally fitted for an English willow bat. Our master craftsmen tailor the blade, handle, and grip to your exact playing style.</p>
+    </div>
+    <div class="banner-actions">
+      <a href="#" class="btn-primary">Book Appointment</a>
+      <a href="#" class="btn-ghost">Learn More</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── BRANDS ─── -->
+<section class="brands-section" id="brands">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-eyebrow">Official Stockist</div>
+      <h2 class="section-title">Top <em>Brands</em></h2>
+    </div>
+  </div>
+  <div class="brands-grid reveal">
+    <div class="brand-tile">SG</div>
+    <div class="brand-tile">SS</div>
+    <div class="brand-tile">Gray‑Nicolls</div>
+    <div class="brand-tile">Kookaburra</div>
+    <div class="brand-tile">Gunn & Moore</div>
+    <div class="brand-tile">CA Sports</div>
+    <div class="brand-tile">MRF</div>
+  </div>
+</section>
+
+<!-- ─── CONTACT US ─── -->
+<section class="contact-section" id="contact">
+  <div class="contact-inner">
+
+    <div class="contact-left reveal">
+      <div class="section-eyebrow">Get In Touch</div>
+      <h2 class="section-title" style="margin-bottom:1rem;">Talk to <em>Our Team</em></h2>
+      <p class="contact-intro">Whether you need help picking the right bat or want to bulk order for your club — we're here. Reach out and we'll get back to you within 24 hours.</p>
+
+      <div class="contact-info-list">
+        <div class="contact-info-item">
+          <div class="contact-info-icon">📍</div>
+          <div>
+            <div class="contact-info-label">Visit Us</div>
+            <div class="contact-info-value">42 Stadium Road, Fancy Bazar<br>Guwahati, Assam — 781001</div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon">📞</div>
+          <div>
+            <div class="contact-info-label">Call Us</div>
+            <div class="contact-info-value">+91 98765 43210<br><span style="font-size:0.75rem;color:var(--muted);">Mon–Sat, 9 AM – 7 PM</span></div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon">✉️</div>
+          <div>
+            <div class="contact-info-label">Email Us</div>
+            <div class="contact-info-value">hello@cricmitra.in</div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon">🏪</div>
+          <div>
+            <div class="contact-info-label">Store Hours</div>
+            <div class="contact-info-value">Mon–Sat: 9 AM – 8 PM<br>Sunday: 10 AM – 5 PM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-right reveal">
+      <form class="contact-form" onsubmit="submitContactForm(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" placeholder="Virat Sharma" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input type="tel" class="form-input" placeholder="+91 98765 43210" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <select class="form-input form-select">
+            <option value="" disabled selected>Select a topic…</option>
+            <option>Product Enquiry</option>
+            <option>Bulk / Club Order</option>
+            <option>Custom Bat Fitting</option>
+            <option>Returns & Exchanges</option>
+            <option>Sponsorship</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Message</label>
+          <textarea class="form-input form-textarea" placeholder="Tell us how we can help…" rows="4" required></textarea>
+        </div>
+        <button type="submit" class="btn-primary contact-submit">Send Message →</button>
+      </form>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="logo-main" style="font-family:'Bebas Neue',sans-serif;letter-spacing:0.05em;">Cricmitra</div>
+      <p>Equipping cricketers since 2009. From gully to Test match — Cricmitra has the gear that helps you play your best game.</p>
+      <div class="social-links">
+        <a class="social-btn" href="#">𝕏</a>
+        <a class="social-btn" href="#">📸</a>
+        <a class="social-btn" href="#">📘</a>
+        <a class="social-btn" href="#">▶</a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#">Bats</a></li>
+        <li><a href="#">Balls</a></li>
+        <li><a href="#">Batting Pads</a></li>
+        <li><a href="#">Gloves & Helmets</a></li>
+        <li><a href="#">Complete Kits</a></li>
+        <li><a href="#">Shoes & Apparel</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Our Stores</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Blog</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Stay Updated</h4>
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:1rem;">Get exclusive deals & cricket tips in your inbox.</p>
+      <div class="newsletter-form">
+        <input type="email" placeholder="your@email.com" />
+        <button>Join</button>
+      </div>
+      <p style="font-size:0.7rem;color:var(--muted);margin-top:0.8rem;">📍 Guwahati · Mumbai · Bengaluru</p>
+      <p style="font-size:0.7rem;color:var(--muted);margin-top:0.3rem;">📞 +91 98765 43210</p>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© 2026 Cricmitra Pvt. Ltd. All rights reserved.</p>
+    <div class="footer-bottom-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Returns</a>
+      <a href="#">Sitemap</a>
+    </div>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // ═══════════════════════════════════════════
+  //  PRODUCT DATA  (single source of truth)
+  // ═══════════════════════════════════════════
+  const PRODUCTS = {
+    'Thunder Elite MX-Pro':    { price: 12499, emoji: '🏏' },
+    'Championship Red Pro':    { price: 1899,  emoji: '🔴' },
+    'Armour X7 Gloves':        { price: 2199,  emoji: '🧤' },
+    'Shield Pro Pads':         { price: 3499,  emoji: '🦵' },
+    'Guardian Carbon Helmet':  { price: 5999,  emoji: '⛑️' },
+    'Pro Series Complete Kit': { price: 22999, emoji: '🎒' },
+    'Striker Spike Pro':       { price: 4299,  emoji: '👟' },
+  };
+
+  // ═══════════════════════════════════════════
+  //  CART STATE
+  // ═══════════════════════════════════════════
+  let cart = {}; // { productName: quantity }
+
+  function formatPrice(n) {
+    return '₹' + n.toLocaleString('en-IN');
+  }
+
+  function getTotalItems() {
+    return Object.values(cart).reduce((s, q) => s + q, 0);
+  }
+
+  function getTotalPrice() {
+    return Object.entries(cart).reduce((s, [name, qty]) => s + PRODUCTS[name].price * qty, 0);
+  }
+
+  // ═══════════════════════════════════════════
+  //  RENDER CART
+  // ═══════════════════════════════════════════
+  function renderCart() {
+    const items = Object.entries(cart).filter(([,q]) => q > 0);
+    const totalItems = getTotalItems();
+    const total = getTotalPrice();
+
+    // Badge
+    const badge = document.getElementById('cartBadge');
+    badge.textContent = totalItems;
+    badge.style.display = totalItems > 0 ? 'flex' : 'none';
+
+    // Subtitle
+    document.getElementById('cartSubtitle').textContent =
+      totalItems === 0 ? '0 items' : `${totalItems} item${totalItems > 1 ? 's' : ''}`;
+
+    // Empty / footer toggle
+    const cartEmpty = document.getElementById('cartEmpty');
+    const cartFooter = document.getElementById('cartFooter');
+    cartEmpty.style.display = items.length === 0 ? 'flex' : 'none';
+    cartFooter.style.display = items.length > 0 ? 'block' : 'none';
+
+    // Remove old item rows (keep empty div)
+    const container = document.getElementById('cartItems');
+    container.querySelectorAll('.cart-item').forEach(el => el.remove());
+
+    // Render items
+    items.forEach(([name, qty]) => {
+      const p = PRODUCTS[name];
+      const row = document.createElement('div');
+      row.className = 'cart-item';
+      row.dataset.name = name;
+      row.innerHTML = `
+        <div class="cart-item-emoji">${p.emoji}</div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${name}</div>
+          <div class="cart-item-price">${formatPrice(p.price * qty)}</div>
+        </div>
+        <div class="cart-item-controls">
+          <button class="qty-btn remove-btn" onclick="changeQty('${name}', -1)" title="Remove one">−</button>
+          <span class="qty-num">${qty}</span>
+          <button class="qty-btn" onclick="changeQty('${name}', 1)" title="Add one">+</button>
+        </div>`;
+      container.appendChild(row);
+    });
+
+    // Totals
+    document.getElementById('cartSubtotal').textContent = formatPrice(total);
+    document.getElementById('cartTotal').textContent = formatPrice(total);
+  }
+
+  // ═══════════════════════════════════════════
+  //  CART ACTIONS
+  // ═══════════════════════════════════════════
+  function addToCart(btn, name) {
+    cart[name] = (cart[name] || 0) + 1;
+    renderCart();
+
+    // Button feedback
+    btn.textContent = '✓';
+    btn.style.background = '#2d6a4f';
+    showToast(`🏏 "${name}" added to cart!`);
+    setTimeout(() => { btn.textContent = '+'; btn.style.background = ''; }, 1400);
+  }
+
+  function changeQty(name, delta) {
+    cart[name] = (cart[name] || 0) + delta;
+    if (cart[name] <= 0) delete cart[name];
+    renderCart();
+    if (delta < 0 && !cart[name]) showToast(`🗑️ "${name}" removed from cart`);
+  }
+
+  // ═══════════════════════════════════════════
+  //  DRAWER OPEN / CLOSE
+  // ═══════════════════════════════════════════
+  function openCart() {
+    document.getElementById('cartDrawer').classList.add('open');
+    document.getElementById('cartOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeCart() {
+    document.getElementById('cartDrawer').classList.remove('open');
+    document.getElementById('cartOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // ═══════════════════════════════════════════
+  //  ORDER FLOW
+  // ═══════════════════════════════════════════
+  function placeOrder() {
+    const orderId = 'CM-' + Date.now().toString().slice(-7);
+    document.getElementById('orderIdDisplay').textContent = `Order ID: ${orderId}`;
+    closeCart();
+    document.getElementById('modalOverlay').classList.add('open');
+
+    // Clear cart
+    cart = {};
+    renderCart();
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  // Close modal on overlay click
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ═══════════════════════════════════════════
+  //  HAMBURGER MENU
+  // ═══════════════════════════════════════════
+  const hamburgerBtn = document.getElementById('hamburgerBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  hamburgerBtn.addEventListener('click', () => {
+    hamburgerBtn.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+
+  function closeMobileMenu() {
+    hamburgerBtn.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!hamburgerBtn.contains(e.target) && !mobileMenu.contains(e.target)) {
+      closeMobileMenu();
+    }
+  });
+
+  // ═══════════════════════════════════════════
+  //  SCROLL REVEAL
+  // ═══════════════════════════════════════════
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  document.querySelectorAll('.product-card.reveal').forEach((card, i) => {
+    card.style.transitionDelay = `${i * 60}ms`;
+  });
+
+  // ═══════════════════════════════════════════
+  //  FILTER
+  // ═══════════════════════════════════════════
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      document.querySelectorAll('.product-card').forEach(card => {
+        card.style.display = (filter === 'all' || card.dataset.category === filter) ? 'block' : 'none';
+      });
+    });
+  });
+
+  // ═══════════════════════════════════════════
+  //  TOAST
+  // ═══════════════════════════════════════════
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  // ═══════════════════════════════════════════
+  //  HEADER SCROLL
+  // ═══════════════════════════════════════════
+  window.addEventListener('scroll', () => {
+    document.querySelector('header').style.background =
+      window.scrollY > 50 ? 'rgba(13,13,13,0.98)' : 'rgba(13,13,13,0.85)';
+  });
+
+  // ═══════════════════════════════════════════
+  //  WISHLIST
+  // ═══════════════════════════════════════════
+  document.querySelectorAll('.card-wishlist').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.textContent = btn.textContent === '♡' ? '♥' : '♡';
+      btn.style.color = btn.textContent === '♥' ? 'var(--red)' : '';
+    });
+  });
+
+  // ═══════════════════════════════════════════
+  //  CONTACT FORM
+  // ═══════════════════════════════════════════
+  function submitContactForm(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('.contact-submit');
+    btn.textContent = 'Sending…';
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+    setTimeout(() => {
+      e.target.reset();
+      btn.textC
